@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INCOVE POS Web - Ferretería y Materiales</title>
+  <style>
+    :root {
+      --bg: #141414;
+      --sidebar: #1b1b1b;
+      --card: #212121;
+      --card-2: #2a2a2a;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --blue: #1f538d;
+      --blue-bright: #4da6ff;
+      --green: #1f7a3d;
+      --green-hover: #16592c;
+      --orange: #d97706;
+      --red: #991b1b;
+      --border: #333333;
+    }
+
+    * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); height: 100vh; overflow: hidden; display: flex; }
+
+    /* ===== SIDEBAR DESKTOP ===== */
+    .sidebar {
+      width: 240px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      padding: 18px 12px;
+      z-index: 50;
+      transition: transform 0.25s ease;
+    }
+    .brand { text-align: center; margin-bottom: 22px; }
+    .brand h1 { margin: 0; font-size: 28px; color: var(--blue-bright); letter-spacing: 1px; }
+    .brand span { font-size: 12px; color: var(--muted); }
+
+    .nav-btn {
+      width: 100%;
+      padding: 12px 14px;
+      margin-bottom: 6px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .nav-btn:hover { background: #26384d; }
+    .nav-btn.active { background: var(--blue); }
+
+    .sync-box {
+      margin-top: auto;
+      background: #232323;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+    .sync-status { font-size: 12px; font-weight: 700; color: #4ade80; margin-bottom: 8px; }
+    .sync-box button {
+      width: 100%;
+      padding: 7px;
+      border: none;
+      border-radius: 6px;
+      background: #2d5986;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ===== TOPBAR MÓVIL ===== */
+    .mobile-topbar {
+      display: none;
+      background: var(--sidebar);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .mobile-topbar button {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    /* ===== CONTENIDO PRINCIPAL ===== */
+    .main-wrapper { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .content { flex: 1; overflow-y: auto; padding: 14px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .header-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header-bar h2 { margin: 0; font-size: 18px; color: var(--blue-bright); }
+
+    .grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; align-items: start; }
+    .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .panel h3 { margin: 0 0 10px 0; font-size: 15px; }
+
+    /* ===== INPUTS Y BOTONES ===== */
+    input, select {
+      background: #141414;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 10px;
+      font-size: 14px;
+      width: 100%;
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 3px 0; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > * { min-width: 0; }
+
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: white;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-green { background: var(--green); }
+    .btn-green:hover { background: var(--green-hover); }
+    .btn-blue { background: var(--blue); }
+    .btn-orange { background: var(--orange); }
+    .btn-red { background: var(--red); }
+    .btn-gray { background: #4a4a4a; }
+    .btn-full { width: 100%; padding: 11px; font-size: 14px; }
+
+    /* ===== TABLAS ===== */
+    .table-wrap { overflow-x: auto; max-height: 410px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      background: var(--blue);
+      color: white;
+      text-align: left;
+      padding: 9px 8px;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      white-space: nowrap;
+    }
+    td { padding: 8px; border-bottom: 1px solid var(--border); }
+    tr:hover { background: #2d3748; cursor: pointer; }
+    tr.selected { background: #144870 !important; }
+    tr.low-stock td { background: rgba(153, 27, 27, 0.35); color: #fecaca; }
+    tr.has-debt td { background: rgba(217, 119, 6, 0.25); color: #fde68a; }
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+
+    /* ===== KPIs Y TOTALES ===== */
+    .cobro-box { background: #262626; border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-top: 10px; }
+    .total-big { font-size: 24px; font-weight: 800; color: var(--blue-bright); text-align: right; margin: 6px 0; }
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .kpi-card { background: #262626; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+    .kpi-card span { font-size: 12px; color: var(--muted); }
+    .kpi-card strong { display: block; font-size: 20px; margin-top: 3px; }
+    .util-box { background: #1b3a28; border: 1px solid #2e6b46; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #1f2937;
+      border: 1px solid #4b5563;
+      color: white;
+      padding: 12px 16px;
+      border-radius: 8px;
+      display: none;
+      z-index: 200;
+      font-size: 14px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+    }
+
+    /* ===== RESPONSIVE CELULAR ===== */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 40;
+    }
+    @media (max-width: 900px) {
+      body { flex-direction: column; }
+      .mobile-topbar { display: flex; }
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .overlay.open { display: block; }
+      .grid-2, .grid-2-eq { grid-template-columns: 1fr; }
+      .table-wrap { max-height: 300px; }
+      .header-bar h2 { font-size: 16px; }
+      .toast { left: 14px; right: 14px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay" id="overlay" onclick="toggleMenu(false)"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <h1>INCOVE</h1>
+      <span>Venecia, Cundinamarca</span>
+    </div>
+    <button class="nav-btn active" onclick="abrirVista('pos', this)">Punto de Venta (POS)</button>
+    <button class="nav-btn" onclick="abrirVista('inv', this)">Inventario y Catálogo</button>
+    <button class="nav-btn" onclick="abrirVista('cli', this)">Clientes y Fiados</button>
+    <button class="nav-btn" onclick="abrirVista('cot', this)">Cotizaciones</button>
+    <button class="nav-btn" onclick="abrirVista('caja', this)">Compras y Caja</button>
+
+    <div class="sync-box">
+      <div class="sync-status" id="sync-status">Conectado a Neon (CAJA_MOVIL)</div>
+      <button onclick="cargarTodo()">Actualizar Datos</button>
+    </div>
+  </aside>
+
+  <div class="main-wrapper">
+    <div class="mobile-topbar">
+      <button onclick="toggleMenu(true)">☰</button>
+      <strong style="color:#4da6ff;font-size:17px;">INCOVE POS</strong>
+      <span style="font-size:11px;color:#4ade80;">● Neon</span>
+    </div>
+
+    <main class="content">
+      <!-- ==================== 1. PUNTO DE VENTA (POS) ==================== -->
+      <section id="view-pos" class="view active">
+        <div class="header-bar">
+          <h2>CAJA / PUNTO DE VENTA</h2>
+          <div class="row" style="flex:1;max-width:560px;min-width:240px;">
+            <input id="pos-doc-cli" placeholder="Cédula / nombre cliente..." style="max-width:220px;" onkeydown="if(event.key==='Enter') posBuscarCliente()" />
+            <button class="btn btn-blue" onclick="posBuscarCliente()">Buscar</button>
+            <button class="btn btn-gray" onclick="posQuitarCliente()">Quitar</button>
+          </div>
+          <div id="pos-info-cli" style="font-size:13px;font-weight:700;color:#d1d5db;">
+            Cliente: MOSTRADOR (Sin descuento)
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Catálogo -->
+          <div class="panel">
+            <input id="pos-buscar-prod" placeholder="Buscar producto o escanear código..." oninput="renderPosProductos()" style="margin-bottom:8px;" />
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Cód.</th><th>Material</th><th>Und.</th><th class="text-right">Precio</th><th class="text-center">Disp.</th></tr>
+                </thead>
+                <tbody id="pos-tbody-prods"></tbody>
+              </table>
+            </div>
+            <div class="row" style="margin-top:10px;flex-wrap:wrap;">
+              <input id="pos-cant" type="number" step="0.01" value="1" style="width:90px;" />
+              <button class="btn btn-green" style="flex:1;" onclick="posAgregar(false)">+ Agregar</button>
+              <button class="btn btn-orange" onclick="posAgregar(true)">+1 Viaje Volqueta (7m³)</button>
+            </div>
+          </div>
+
+          <!-- Carrito -->
+          <div class="panel">
+            <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+              <h3 style="margin:0;">DETALLE DE LA VENTA ACTUAL</h3>
+              <div class="row">
+                <button class="btn btn-blue" onclick="posEditarPrecio()">Cambiar Precio</button>
+                <button class="btn btn-red" onclick="posQuitarItem()">Quitar</button>
+              </div>
+            </div>
+            <div class="table-wrap" style="max-height:260px;">
+              <table>
+                <thead>
+                  <tr><th>Producto</th><th class="text-center">Cant.</th><th class="text-right">P. Lista</th><th class="text-right">P. Final</th><th class="text-right">Subtotal</th></tr>
+                </thead>
+                <tbody id="pos-tbody-cart"></tbody>
+              </table>
+            </div>
+
+            <div class="cobro-box">
+              <div class="row" style="justify-content:space-between;font-size:13px;">
+                <span id="pos-subtotal">Subtotal Lista: $0</span>
+                <span id="pos-desc" style="color:#86efac;">Descuento: -$0</span>
+              </div>
+              <div class="total-big" id="pos-total">TOTAL: $0</div>
+              <div class="row" style="margin-bottom:8px;">
+                <select id="pos-pago" onchange="posCambioPago()">
+                  <option value="CONTADO">CONTADO</option>
+                  <option value="TRANSFERENCIA">TRANSFERENCIA</option>
+                  <option value="CREDITO">CREDITO</option>
+                </select>
+                <input id="pos-recibido" type="number" placeholder="Efectivo recibido ($)" oninput="posCalcCambio()" />
+              </div>
+              <input id="pos-obs" placeholder="Observación / Dirección entrega volqueta (opcional)" style="margin-bottom:8px;" />
+              <div class="row" style="justify-content:space-between;flex-wrap:wrap;">
+                <strong id="pos-cambio" style="color:#fbbf24;">Cambio: $0</strong>
+                <button class="btn btn-green" style="padding:11px 20px;" onclick="posConfirmarVenta()">CONFIRMAR VENTA</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. INVENTARIO Y CATÁLOGO ==================== -->
+      <section id="view-inv" class="view">
+        <div class="header-bar">
+          <h2>INVENTARIO Y CATÁLOGO</h2>
+          <input id="inv-buscar" placeholder="Buscar por nombre o código..." oninput="renderInventario()" style="max-width:340px;" />
+          <label style="margin:0;display:flex;align-items:center;gap:6px;color:var(--text);cursor:pointer;">
+            <input type="checkbox" id="inv-bajo" onchange="renderInventario()" style="width:auto;" /> Solo stock bajo
+          </label>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Cód.</th><th>Producto</th><th>Und.</th><th class="text-center">Viaje</th><th class="text-right">Precio</th><th class="text-center">Stock</th></tr>
+                </thead>
+                <tbody id="inv-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3 id="inv-form-titulo">Nuevo Producto</h3>
+            <label>Código / Referencia:</label>
+            <input id="inv-codigo" placeholder="Ej: AGR-004" />
+            <label>Nombre del Producto *:</label>
+            <input id="inv-nombre" placeholder="Ej: Arena de Peña" />
+            <label>Categoría:</label>
+            <select id="inv-categoria"></select>
+            <div class="row">
+              <div style="flex:1;">
+                <label>Unidad:</label>
+                <select id="inv-unidad">
+                  <option>UND</option><option>M3</option><option>KG</option><option>BULTO</option><option>M</option><option>VIAJE</option><option>GAL</option><option>L</option>
+                </select>
+              </div>
+              <div style="flex:1;">
+                <label>Factor Viaje/Emp.:</label>
+                <input id="inv-factor" type="number" step="0.01" value="1" />
+              </div>
+            </div>
+            <div class="row">
+              <div style="flex:1;"><label>Costo Compra ($):</label><input id="inv-costo" type="number" value="0" /></div>
+              <div style="flex:1;"><label>Precio Venta ($):</label><input id="inv-precio" type="number" value="0" /></div>
+            </div>
+            <div class="row">
+              <div style="flex:1;"><label>Stock Actual:</label><input id="inv-stock" type="number" step="0.01" value="0" /></div>
+              <div style="flex:1;"><label>Stock Mínimo:</label><input id="inv-minimo" type="number" step="0.01" value="5" /></div>
+            </div>
+            <div class="row" style="margin-top:14px;">
+              <button class="btn btn-green" style="flex:1;" onclick="invGuardar()">Guardar Producto</button>
+              <button class="btn btn-gray" onclick="invLimpiar()">Limpiar / Nuevo</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. CLIENTES Y FIADOS ==================== -->
+      <section id="view-cli" class="view">
+        <div class="header-bar">
+          <h2>CLIENTES Y CARTERA (FIADOS)</h2>
+          <input id="cli-buscar" placeholder="Buscar por cédula o nombre..." oninput="renderClientes()" style="max-width:340px;" />
+          <label style="margin:0;display:flex;align-items:center;gap:6px;color:var(--text);cursor:pointer;">
+            <input type="checkbox" id="cli-solo-deuda" onchange="renderClientes()" style="width:auto;" /> Solo con deuda
+          </label>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>CC / NIT</th><th>Cliente</th><th>Teléfono</th><th class="text-center">Desc.</th><th class="text-right">Cupo</th><th class="text-right">Deuda</th></tr>
+                </thead>
+                <tbody id="cli-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <div class="panel">
+              <h3 id="cli-form-titulo">Nuevo Cliente</h3>
+              <label>Cédula / NIT *:</label>
+              <input id="cli-doc" placeholder="Ej: 1070945123" />
+              <label>Nombre Completo *:</label>
+              <input id="cli-nombre" placeholder="Ej: Pedro Pérez" />
+              <div class="row">
+                <div style="flex:1;"><label>Teléfono:</label><input id="cli-tel" /></div>
+                <div style="flex:1;"><label>Dirección:</label><input id="cli-dir" /></div>
+              </div>
+              <div class="row">
+                <div style="flex:1;"><label>Descuento (%):</label><input id="cli-desc" type="number" step="0.1" value="0" /></div>
+                <div style="flex:1;"><label>Cupo Fiado ($):</label><input id="cli-cupo" type="number" value="0" /></div>
+              </div>
+              <div class="row" style="margin-top:12px;">
+                <button class="btn btn-green" style="flex:1;" onclick="cliGuardar()">Guardar Cliente</button>
+                <button class="btn btn-gray" onclick="cliLimpiar()">Limpiar</button>
+              </div>
+            </div>
+
+            <div class="panel" style="background:#232323;">
+              <h3 style="color:#fbbf24;">REGISTRAR ABONO A DEUDA</h3>
+              <div id="abono-info" style="font-size:13px;color:var(--muted);margin-bottom:8px;">Selecciona un cliente en la tabla</div>
+              <div class="row">
+                <input id="abono-monto" type="number" placeholder="Valor abono ($)" />
+                <select id="abono-metodo">
+                  <option value="EFECTIVO">EFECTIVO</option>
+                  <option value="TRANSFERENCIA">TRANSFERENCIA</option>
+                </select>
+              </div>
+              <button class="btn btn-orange btn-full" style="margin-top:8px;" onclick="cliAplicarAbono()">Aplicar Abono</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. COTIZACIONES ==================== -->
+      <section id="view-cot" class="view">
+        <div class="header-bar">
+          <h2>COTIZACIONES PARA OBRAS</h2>
+          <div class="row" style="flex:1;max-width:520px;min-width:220px;">
+            <input id="cot-cliente" placeholder="Nombre cliente o maestro de obra *" />
+            <input id="cot-dias" type="number" value="8" style="width:75px;" title="Días de validez" />
+          </div>
+        </div>
+
+        <div class="grid-2-eq">
+          <div class="panel">
+            <input id="cot-buscar" placeholder="Buscar material..." oninput="renderCotProductos()" style="margin-bottom:8px;" />
+            <div class="table-wrap" style="max-height:260px;">
+              <table>
+                <thead><tr><th>Material</th><th>Und.</th><th class="text-right">Precio</th></tr></thead>
+                <tbody id="cot-tbody-prods"></tbody>
+              </table>
+            </div>
+            <div class="row" style="margin-top:8px;">
+              <input id="cot-cant" type="number" step="0.01" value="1" style="width:85px;" />
+              <button class="btn btn-green" style="flex:1;" onclick="cotAgregar(false)">+ Agregar</button>
+              <button class="btn btn-orange" onclick="cotAgregar(true)">+1 Viaje (7m³)</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>MATERIALES COTIZADOS</h3>
+            <div class="table-wrap" style="max-height:220px;">
+              <table>
+                <thead><tr><th>Material</th><th class="text-center">Cant.</th><th class="text-right">V. Unit.</th><th class="text-right">Subtotal</th></tr></thead>
+                <tbody id="cot-tbody-items"></tbody>
+              </table>
+            </div>
+            <input id="cot-obs" placeholder="Nota / Lugar de entrega (opcional)" style="margin-top:8px;" />
+            <div class="row" style="justify-content:space-between;margin-top:8px;">
+              <strong id="cot-total" style="font-size:19px;color:#4da6ff;">TOTAL: $0</strong>
+              <button class="btn btn-green" onclick="cotGuardar()">Guardar Cotización</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>HISTORIAL DE COTIZACIONES</h3>
+          <div class="table-wrap" style="max-height:220px;">
+            <table>
+              <thead><tr><th>N° Cotización</th><th>Fecha</th><th>Vence</th><th>Cliente</th><th class="text-right">Total</th><th class="text-center">Estado</th></tr></thead>
+              <tbody id="cot-tbody-hist"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. COMPRAS Y CAJA ==================== -->
+      <section id="view-caja" class="view">
+        <div class="header-bar">
+          <h2>COMPRAS A PROVEEDORES Y CIERRE DE CAJA</h2>
+          <button class="btn btn-blue" onclick="cargarCajaResumen()">Actualizar Resumen Hoy</button>
+        </div>
+
+        <div class="grid-2-eq">
+          <div class="panel">
+            <h3>ENTRADA DE MERCANCÍA (COMPRA)</h3>
+            <div class="row" style="margin-bottom:8px;">
+              <input id="comp-prov" placeholder="Proveedor * (Argos, Cantera...)" />
+              <input id="comp-rem" placeholder="N° Remisión" />
+            </div>
+            <div class="row" style="margin-bottom:8px;flex-wrap:wrap;">
+              <select id="comp-prod" style="flex:2;min-width:160px;"></select>
+              <input id="comp-cant" type="number" step="0.01" placeholder="Cant." style="width:80px;" />
+              <input id="comp-costo" type="number" placeholder="Costo $" style="width:105px;" />
+              <button class="btn btn-green" onclick="compAgregar()">+ Sumar</button>
+            </div>
+            <div class="table-wrap" style="max-height:220px;">
+              <table>
+                <thead><tr><th>Material</th><th class="text-center">Cant.</th><th class="text-right">Costo</th><th class="text-right">Subtotal</th></tr></thead>
+                <tbody id="comp-tbody"></tbody>
+              </table>
+            </div>
+            <div class="row" style="justify-content:space-between;margin-top:10px;">
+              <strong id="comp-total" style="font-size:17px;">Total: $0</strong>
+              <button class="btn btn-green" onclick="compGuardar()">Guardar Entrada e Incrementar Stock</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3 id="caja-fecha">RESUMEN DE CAJA HOY</h3>
+            <div class="kpi-grid">
+              <div class="kpi-card"><span>Ventas Contado</span><strong id="kpi-contado" style="color:#4ade80;">$0</strong></div>
+              <div class="kpi-card"><span>Transferencia</span><strong id="kpi-transf" style="color:#60a5fa;">$0</strong></div>
+              <div class="kpi-card"><span>Crédito (Fiado)</span><strong id="kpi-credito" style="color:#fbbf24;">$0</strong></div>
+              <div class="kpi-card"><span>Abonos Recibidos</span><strong id="kpi-abonos" style="color:#86efac;">$0</strong></div>
+            </div>
+            <div class="util-box">
+              <div id="kpi-efectivo" style="font-size:16px;font-weight:800;color:#bbf7d0;">EFECTIVO FÍSICO EN CAJA: $0</div>
+              <div id="kpi-utilidad" style="font-size:13px;color:#e5e7eb;margin-top:4px;">Utilidad Bruta Estimada: $0</div>
+            </div>
+            <h3 style="margin-top:10px;">Últimas Ventas de Hoy</h3>
+            <div class="table-wrap" style="max-height:190px;">
+              <table>
+                <thead><tr><th>Factura</th><th>Hora</th><th>Pago</th><th class="text-right">Total</th></tr></thead>
+                <tbody id="caja-tbody-ventas"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let productos = [];
+    let categorias = [];
+    let clientes = [];
+
+    let posProdSel = null;
+    let posClienteActivo = null;
+    let posCarrito = [];
+    let posCartIdxSel = null;
+
+    let invProdEdit = null;
+    let cliEdit = null;
+
+    let cotProdSel = null;
+    let cotItems = [];
+    let compItems = [];
+
+    function fmt(n) {
+      return '$' + Math.round(Number(n || 0)).toLocaleString('es-CO');
+    }
+
+    function toast(msg, esError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.borderColor = esError ? '#ef4444' : '#22c55e';
+      el.style.display = 'block';
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => el.style.display = 'none', 3200);
+    }
+
+    function toggleMenu(abrir) {
+      document.getElementById('sidebar').classList.toggle('open', abrir);
+      document.getElementById('overlay').classList.toggle('open', abrir);
+    }
+
+    function abrirVista(id, btn) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('view-' + id).classList.add('active');
+      btn.classList.add('active');
+      toggleMenu(false);
+      if (id === 'caja') cargarCajaResumen();
+      if (id === 'cot') cargarCotizaciones();
+    }
+
+    async function cargarTodo() {
+      const st = document.getElementById('sync-status');
+      st.textContent = 'Sincronizando Neon...';
+      st.style.color = '#fbbf24';
+      try {
+        const [rP, rC, rCat] = await Promise.all([
+          fetch('/api/productos').then(r => r.json()),
+          fetch('/api/clientes').then(r => r.json()),
+          fetch('/api/categorias').then(r => r.json())
+        ]);
+        if (rP.ok) productos = rP.productos;
+        if (rC.ok) clientes = rC.clientes;
+        if (rCat.ok) categorias = rCat.categorias;
+
+        llenarCategorias();
+        llenarSelectCompraProd();
+        renderPosProductos();
+        renderInventario();
+        renderClientes();
+        renderCotProductos();
+        cargarCajaResumen();
+        st.textContent = 'Conectado a Neon (' + new Date().toLocaleTimeString('es-CO', {hour12:false}) + ')';
+        st.style.color = '#4ade80';
+        } catch (e) {
+        console.error("Error en cargarTodo:", e);
+        st.textContent = 'Error JS: ' + e.message;
+        st.style.color = '#f87171';
+        toast('Error: ' + e.message, true);
+        }
+
+    }
+
+    function llenarCategorias() {
+      const sel = document.getElementById('inv-categoria');
+      sel.innerHTML = categorias.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
+    }
+
+    function llenarSelectCompraProd() {
+      const sel = document.getElementById('comp-prod');
+      sel.innerHTML = productos.map((p, i) => `<option value="${i}">${p.nombre} (${p.unidad_medida})</option>`).join('');
+    }
+
+    // ================= POS =================
+    function renderPosProductos() {
+      const q = document.getElementById('pos-buscar-prod').value.toLowerCase().trim();
+      const tb = document.getElementById('pos-tbody-prods');
+      const list = productos.filter(p => p.nombre.toLowerCase().includes(q) || (p.codigo_barras || '').toLowerCase().includes(q));
+      tb.innerHTML = list.map(p => {
+        const sel = posProdSel && posProdSel.id === p.id && posProdSel.caja_origen === p.caja_origen ? 'selected' : '';
+        return `<tr class="${sel}" onclick="posSelectProd('${p.caja_origen}', ${p.id})">
+          <td>${p.codigo_barras || '-'}</td>
+          <td>${p.nombre}</td>
+          <td>${p.unidad_medida}</td>
+          <td class="text-right">${fmt(p.precio_venta)}</td>
+          <td class="text-center">${p.stock_actual}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function posSelectProd(caja, id) {
+      posProdSel = productos.find(p => p.caja_origen === caja && p.id === id);
+      renderPosProductos();
+    }
+
+    function posBuscarCliente() {
+      const q = document.getElementById('pos-doc-cli').value.toLowerCase().trim();
+      if (!q) return;
+      const c = clientes.find(x => x.documento.toLowerCase() === q || x.nombre.toLowerCase().includes(q));
+      if (!c) return toast('Cliente no encontrado', true);
+      posClienteActivo = c;
+      const disp = Math.max(0, c.cupo_credito - c.saldo_deuda);
+      document.getElementById('pos-info-cli').textContent = `${c.nombre} | Desc: ${c.descuento_pct}% | Cupo disp.: ${fmt(disp)}`;
+      document.getElementById('pos-info-cli').style.color = '#86efac';
+      posCarrito.forEach(it => { if (!it.manual) it.precio_aplicado = Math.round(it.precio_lista * (1 - c.descuento_pct / 100)); });
+      renderPosCart();
+    }
+
+    function posQuitarCliente() {
+      posClienteActivo = null;
+      document.getElementById('pos-doc-cli').value = '';
+      document.getElementById('pos-info-cli').textContent = 'Cliente: MOSTRADOR (Sin descuento)';
+      document.getElementById('pos-info-cli').style.color = '#d1d5db';
+      posCarrito.forEach(it => { if (!it.manual) it.precio_aplicado = it.precio_lista; });
+      renderPosCart();
+    }
+
+    function posAgregar(usarFactor) {
+      if (!posProdSel) return toast('Selecciona un producto de la tabla', true);
+      let cant = usarFactor ? posProdSel.factor_empaque : Number(document.getElementById('pos-cant').value || 1);
+      if (usarFactor && posProdSel.factor_empaque <= 1) return toast('Este producto no tiene viaje configurado (factor = 1)', true);
+      if (cant <= 0) return toast('Cantidad inválida', true);
+
+      const enCart = posCarrito.filter(i => i.id_producto === posProdSel.id && i.producto_caja === posProdSel.caja_origen).reduce((a, b) => a + b.cantidad, 0);
+      if (enCart + cant > posProdSel.stock_actual) return toast(`Stock insuficiente (disp: ${posProdSel.stock_actual})`, true);
+
+      const desc = posClienteActivo ? posClienteActivo.descuento_pct : 0;
+      const pFinal = Math.round(posProdSel.precio_venta * (1 - desc / 100));
+      const ex = posCarrito.find(i => i.id_producto === posProdSel.id && i.producto_caja === posProdSel.caja_origen && !i.manual);
+      if (ex) {
+        ex.cantidad = +(ex.cantidad + cant).toFixed(3);
+      } else {
+        posCarrito.push({
+          producto_caja: posProdSel.caja_origen,
+          id_producto: posProdSel.id,
+          nombre: posProdSel.nombre,
+          unidad: posProdSel.unidad_medida,
+          cantidad: cant,
+          precio_lista: posProdSel.precio_venta,
+          precio_aplicado: pFinal,
+          manual: false
+        });
+      }
+      document.getElementById('pos-cant').value = 1;
+      renderPosCart();
+    }
+
+    function renderPosCart() {
+      const tb = document.getElementById('pos-tbody-cart');
+      let subLista = 0, total = 0;
+      tb.innerHTML = posCarrito.map((it, idx) => {
+        const sub = it.cantidad * it.precio_aplicado;
+        subLista += it.cantidad * it.precio_lista;
+        total += sub;
+        const sel = posCartIdxSel === idx ? 'selected' : '';
+        return `<tr class="${sel}" onclick="posCartIdxSel=${idx};renderPosCart()">
+          <td>${it.nombre}</td>
+          <td class="text-center">${it.cantidad}</td>
+          <td class="text-right">${fmt(it.precio_lista)}</td>
+          <td class="text-right">${fmt(it.precio_aplicado)}</td>
+          <td class="text-right">${fmt(sub)}</td>
+        </tr>`;
+      }).join('');
+      const desc = Math.max(0, subLista - total);
+      document.getElementById('pos-subtotal').textContent = 'Subtotal Lista: ' + fmt(subLista);
+      document.getElementById('pos-desc').textContent = 'Descuento: -' + fmt(desc);
+      document.getElementById('pos-total').textContent = 'TOTAL: ' + fmt(total);
+      posCalcCambio();
+    }
+
+    function posEditarPrecio() {
+      if (posCartIdxSel === null || !posCarrito[posCartIdxSel]) return toast('Selecciona una fila del carrito', true);
+      const it = posCarrito[posCartIdxSel];
+      const val = prompt(`Nuevo precio unitario para ${it.nombre}:`, it.precio_aplicado);
+      if (val === null) return;
+      const num = Number(val);
+      if (isNaN(num) || num < 0) return toast('Precio inválido', true);
+      it.precio_aplicado = num;
+      it.manual = true;
+      renderPosCart();
+    }
+
+    function posQuitarItem() {
+      if (posCartIdxSel === null) return;
+      posCarrito.splice(posCartIdxSel, 1);
+      posCartIdxSel = null;
+      renderPosCart();
+    }
+
+    function posCambioPago() {
+      const p = document.getElementById('pos-pago').value;
+      const rec = document.getElementById('pos-recibido');
+      rec.disabled = p === 'CREDITO';
+      if (p === 'CREDITO') document.getElementById('pos-cambio').textContent = 'Venta a Crédito (Suma a deuda)';
+      else posCalcCambio();
+    }
+
+    function posCalcCambio() {
+      if (document.getElementById('pos-pago').value === 'CREDITO') return;
+      const total = posCarrito.reduce((a, b) => a + b.cantidad * b.precio_aplicado, 0);
+      const rec = Number(document.getElementById('pos-recibido').value || 0);
+      document.getElementById('pos-cambio').textContent = 'Cambio: ' + fmt(Math.max(0, rec - total));
+    }
+
+    async function posConfirmarVenta() {
+      if (!posCarrito.length) return toast('El carrito está vacío', true);
+      const tipo_pago = document.getElementById('pos-pago').value;
+      if (tipo_pago === 'CREDITO' && !posClienteActivo) return toast('Selecciona un cliente para ventas a crédito', true);
+
+      const payload = {
+        items: posCarrito,
+        tipo_pago,
+        id_cliente: posClienteActivo ? posClienteActivo.id : null,
+        cliente_caja: posClienteActivo ? posClienteActivo.caja_origen : null,
+        monto_recibido: Number(document.getElementById('pos-recibido').value || 0),
+        observacion: document.getElementById('pos-obs').value
+      };
+      const res = await fetch('/api/ventas', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) }).then(r => r.json());
+      if (!res.ok) return toast(res.error || 'Error guardando venta', true);
+      toast(`Venta ${res.numero_factura} por ${fmt(res.total)} registrada`);
+      posCarrito = [];
+      posCartIdxSel = null;
+      document.getElementById('pos-recibido').value = '';
+      document.getElementById('pos-obs').value = '';
+      posQuitarCliente();
+      cargarTodo();
+    }
+
+    // ================= INVENTARIO =================
+    function renderInventario() {
+      const q = document.getElementById('inv-buscar').value.toLowerCase().trim();
+      const soloBajo = document.getElementById('inv-bajo').checked;
+      const tb = document.getElementById('inv-tbody');
+      const list = productos.filter(p =>
+        (p.nombre.toLowerCase().includes(q) || (p.codigo_barras || '').toLowerCase().includes(q)) &&
+        (!soloBajo || p.stock_actual <= p.stock_minimo)
+      );
+      tb.innerHTML = list.map(p => {
+        const cls = p.stock_actual <= p.stock_minimo ? 'low-stock' : '';
+        return `<tr class="${cls}" onclick="invSelect('${p.caja_origen}', ${p.id})">
+          <td>${p.codigo_barras || '-'}</td>
+          <td>${p.nombre}</td>
+          <td>${p.unidad_medida}</td>
+          <td class="text-center">${p.factor_empaque > 1 ? p.factor_empaque + ' m³' : p.factor_empaque}</td>
+          <td class="text-right">${fmt(p.precio_venta)}</td>
+          <td class="text-center">${p.stock_actual}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function invSelect(caja, id) {
+      invProdEdit = productos.find(p => p.caja_origen === caja && p.id === id);
+      if (!invProdEdit) return;
+      document.getElementById('inv-form-titulo').textContent = 'Editando: ' + invProdEdit.nombre;
+      document.getElementById('inv-codigo').value = invProdEdit.codigo_barras || '';
+      document.getElementById('inv-nombre').value = invProdEdit.nombre;
+      if (invProdEdit.id_categoria) document.getElementById('inv-categoria').value = invProdEdit.id_categoria;
+      document.getElementById('inv-unidad').value = invProdEdit.unidad_medida;
+      document.getElementById('inv-factor').value = invProdEdit.factor_empaque;
+      document.getElementById('inv-costo').value = invProdEdit.costo_compra;
+      document.getElementById('inv-precio').value = invProdEdit.precio_venta;
+      document.getElementById('inv-stock').value = invProdEdit.stock_actual;
+      document.getElementById('inv-minimo').value = invProdEdit.stock_minimo;
+    }
+
+    function invLimpiar() {
+      invProdEdit = null;
+      document.getElementById('inv-form-titulo').textContent = 'Nuevo Producto';
+      ['inv-codigo','inv-nombre'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('inv-factor').value = 1;
+      document.getElementById('inv-costo').value = 0;
+      document.getElementById('inv-precio').value = 0;
+      document.getElementById('inv-stock').value = 0;
+      document.getElementById('inv-minimo').value = 5;
+    }
+
+    async function invGuardar() {
+      const payload = {
+        id: invProdEdit ? invProdEdit.id : null,
+        caja_origen: invProdEdit ? invProdEdit.caja_origen : null,
+        codigo_barras: document.getElementById('inv-codigo').value,
+        nombre: document.getElementById('inv-nombre').value,
+        id_categoria: document.getElementById('inv-categoria').value || null,
+        unidad_medida: document.getElementById('inv-unidad').value,
+        factor_empaque: document.getElementById('inv-factor').value,
+        costo_compra: document.getElementById('inv-costo').value,
+        precio_venta: document.getElementById('inv-precio').value,
+        stock_actual: document.getElementById('inv-stock').value,
+        stock_minimo: document.getElementById('inv-minimo').value
+      };
+      const res = await fetch('/api/productos', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) }).then(r => r.json());
+      if (!res.ok) return toast(res.error || 'Error guardando producto', true);
+      toast('Producto guardado en Neon');
+      invLimpiar();
+      cargarTodo();
+    }
+
+    // ================= CLIENTES Y ABONOS =================
+    function renderClientes() {
+      const q = document.getElementById('cli-buscar').value.toLowerCase().trim();
+      const soloDeuda = document.getElementById('cli-solo-deuda').checked;
+      const tb = document.getElementById('cli-tbody');
+      const list = clientes.filter(c =>
+        (c.nombre.toLowerCase().includes(q) || c.documento.toLowerCase().includes(q)) &&
+        (!soloDeuda || c.saldo_deuda > 0)
+      );
+      tb.innerHTML = list.map(c => {
+        const cls = c.saldo_deuda > 0 ? 'has-debt' : '';
+        return `<tr class="${cls}" onclick="cliSelect('${c.caja_origen}', ${c.id})">
+          <td>${c.documento}</td>
+          <td>${c.nombre}</td>
+          <td>${c.telefono || '-'}</td>
+          <td class="text-center">${c.descuento_pct}%</td>
+          <td class="text-right">${fmt(c.cupo_credito)}</td>
+          <td class="text-right">${fmt(c.saldo_deuda)}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function cliSelect(caja, id) {
+      cliEdit = clientes.find(c => c.caja_origen === caja && c.id === id);
+      if (!cliEdit) return;
+      document.getElementById('cli-form-titulo').textContent = 'Editando: ' + cliEdit.nombre;
+      document.getElementById('cli-doc').value = cliEdit.documento;
+      document.getElementById('cli-nombre').value = cliEdit.nombre;
+      document.getElementById('cli-tel').value = cliEdit.telefono || '';
+      document.getElementById('cli-dir').value = cliEdit.direccion || '';
+      document.getElementById('cli-desc').value = cliEdit.descuento_pct;
+      document.getElementById('cli-cupo').value = cliEdit.cupo_credito;
+      document.getElementById('abono-info').textContent = `Deuda actual de ${cliEdit.nombre}: ${fmt(cliEdit.saldo_deuda)}`;
+      document.getElementById('abono-info').style.color = cliEdit.saldo_deuda > 0 ? '#f87171' : '#86efac';
+    }
+
+    function cliLimpiar() {
+      cliEdit = null;
+      document.getElementById('cli-form-titulo').textContent = 'Nuevo Cliente';
+      ['cli-doc','cli-nombre','cli-tel','cli-dir'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('cli-desc').value = 0;
+      document.getElementById('cli-cupo').value = 0;
+      document.getElementById('abono-info').textContent = 'Selecciona un cliente en la tabla';
+    }
+
+    async function cliGuardar() {
+      const payload = {
+        id: cliEdit ? cliEdit.id : null,
+        caja_origen: cliEdit ? cliEdit.caja_origen : null,
+        documento: document.getElementById('cli-doc').value,
+        nombre: document.getElementById('cli-nombre').value,
+        telefono: document.getElementById('cli-tel').value,
+        direccion: document.getElementById('cli-dir').value,
+        descuento_pct: document.getElementById('cli-desc').value,
+        cupo_credito: document.getElementById('cli-cupo').value
+      };
+      const res = await fetch('/api/clientes', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) }).then(r => r.json());
+      if (!res.ok) return toast(res.error || 'Error guardando cliente', true);
+      toast('Cliente guardado en Neon');
+      cliLimpiar();
+      cargarTodo();
+    }
+
+    async function cliAplicarAbono() {
+      if (!cliEdit) return toast('Selecciona un cliente primero', true);
+      const monto = Number(document.getElementById('abono-monto').value || 0);
+      const res = await fetch('/api/abonos', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ cliente_caja: cliEdit.caja_origen, id_cliente: cliEdit.id, monto, metodo_pago: document.getElementById('abono-metodo').value })
+      }).then(r => r.json());
+      if (!res.ok) return toast(res.error || 'Error aplicando abono', true);
+      toast('Abono aplicado. Nuevo saldo: ' + fmt(res.nuevo_saldo));
+      document.getElementById('abono-monto').value = '';
+      cargarTodo();
+    }
+
+    // ================= COTIZACIONES =================
+    function renderCotProductos() {
+      const q = document.getElementById('cot-buscar').value.toLowerCase().trim();
+      const tb = document.getElementById('cot-tbody-prods');
+      tb.innerHTML = productos.filter(p => p.nombre.toLowerCase().includes(q)).map(p => {
+        const sel = cotProdSel && cotProdSel.id === p.id ? 'selected' : '';
+        return `<tr class="${sel}" onclick="cotProdSel=productos.find(x=>x.id===${p.id}&&x.caja_origen==='${p.caja_origen}');renderCotProductos()">
+          <td>${p.nombre}</td><td>${p.unidad_medida}</td><td class="text-right">${fmt(p.precio_venta)}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function cotAgregar(usarFactor) {
+      if (!cotProdSel) return toast('Selecciona un material', true);
+      const cant = usarFactor ? cotProdSel.factor_empaque : Number(document.getElementById('cot-cant').value || 1);
+      if (cant <= 0) return;
+      cotItems.push({ id_producto: cotProdSel.id, nombre: cotProdSel.nombre, cantidad: cant, precio_aplicado: cotProdSel.precio_venta });
+      renderCotItems();
+    }
+
+    function renderCotItems() {
+      let tot = 0;
+      document.getElementById('cot-tbody-items').innerHTML = cotItems.map(it => {
+        const sub = it.cantidad * it.precio_aplicado;
+        tot += sub;
+        return `<tr><td>${it.nombre}</td><td class="text-center">${it.cantidad}</td><td class="text-right">${fmt(it.precio_aplicado)}</td><td class="text-right">${fmt(sub)}</td></tr>`;
+      }).join('');
+      document.getElementById('cot-total').textContent = 'TOTAL: ' + fmt(tot);
+    }
+
+    async function cotGuardar() {
+      if (!cotItems.length) return toast('Agrega materiales primero', true);
+      const res = await fetch('/api/cotizaciones', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          cliente_nombre: document.getElementById('cot-cliente').value || 'CLIENTE GENERAL',
+          dias_validez: document.getElementById('cot-dias').value || 8,
+          observacion: document.getElementById('cot-obs').value,
+          items: cotItems
+        })
+      }).then(r => r.json());
+      if (!res.ok) return toast(res.error || 'Error guardando cotización', true);
+      toast(`Cotización ${res.numero_cotizacion} guardada`);
+      cotItems = [];
+      renderCotItems();
+      cargarCotizaciones();
+    }
+
+    async function cargarCotizaciones() {
+      const res = await fetch('/api/cotizaciones').then(r => r.json());
+      if (!res.ok) return;
+      document.getElementById('cot-tbody-hist').innerHTML = res.cotizaciones.map(c =>
+        `<tr><td>${c.numero_cotizacion}</td><td>${c.fecha.slice(0,16)}</td><td>${c.fecha_vencimiento}</td><td>${c.cliente_nombre_libre || '-'}</td><td class="text-right">${fmt(c.total)}</td><td class="text-center">${c.estado}</td></tr>`
+      ).join('');
+    }
+
+    // ================= COMPRAS Y CAJA =================
+    function compAgregar() {
+      const idx = document.getElementById('comp-prod').value;
+      const p = productos[idx];
+      if (!p) return;
+      const cant = Number(document.getElementById('comp-cant').value || 0);
+      const costo = Number(document.getElementById('comp-costo').value || p.costo_compra);
+      if (cant <= 0 || costo < 0) return toast('Cantidad y costo inválidos', true);
+      compItems.push({ producto_caja: p.caja_origen, id_producto: p.id, nombre: p.nombre, cantidad: cant, costo_unitario: costo });
+      document.getElementById('comp-cant').value = '';
+      document.getElementById('comp-costo').value = '';
+      let tot = 0;
+      document.getElementById('comp-tbody').innerHTML = compItems.map(it => {
+        const sub = it.cantidad * it.costo_unitario;
+        tot += sub;
+        return `<tr><td>${it.nombre}</td><td class="text-center">${it.cantidad}</td><td class="text-right">${fmt(it.costo_unitario)}</td><td class="text-right">${fmt(sub)}</td></tr>`;
+      }).join('');
+      document.getElementById('comp-total').textContent = 'Total: ' + fmt(tot);
+    }
+
+    async function compGuardar() {
+      const prov = document.getElementById('comp-prov').value.trim();
+      if (!prov || !compItems.length) return toast('Ingresa proveedor y al menos un material', true);
+      const res = await fetch('/api/compras', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ proveedor: prov, numero_remision: document.getElementById('comp-rem').value, items: compItems })
+      }).then(r => r.json());
+      if (!res.ok) return toast(res.error || 'Error guardando compra', true);
+      toast('Compra registrada y stock actualizado');
+      compItems = [];
+      document.getElementById('comp-tbody').innerHTML = '';
+      document.getElementById('comp-total').textContent = 'Total: $0';
+      document.getElementById('comp-prov').value = '';
+      document.getElementById('comp-rem').value = '';
+      cargarTodo();
+    }
+
+    async function cargarCajaResumen() {
+      const res = await fetch('/api/caja/resumen').then(r => r.json());
+      if (!res.ok) return;
+      document.getElementById('caja-fecha').textContent = `RESUMEN DE CAJA HOY (${res.fecha})`;
+      document.getElementById('kpi-contado').textContent = fmt(res.contado);
+      document.getElementById('kpi-transf').textContent = fmt(res.transferencia);
+      document.getElementById('kpi-credito').textContent = fmt(res.credito);
+      document.getElementById('kpi-abonos').textContent = fmt(res.abonos_total);
+      document.getElementById('kpi-efectivo').textContent = 'EFECTIVO FÍSICO EN CAJA: ' + fmt(res.efectivo_fisico);
+      document.getElementById('kpi-utilidad').textContent = 'Utilidad Bruta Estimada: ' + fmt(res.utilidad);
+      document.getElementById('caja-tbody-ventas').innerHTML = res.ventas.map(v =>
+        `<tr><td>${v.numero_factura}</td><td>${v.fecha.slice(11,16)}</td><td>${v.tipo_pago}</td><td class="text-right">${fmt(v.total)}</td></tr>`
+      ).join('');
+    }
+
+    cargarTodo();
+  </script>
+</body>
+</html>
